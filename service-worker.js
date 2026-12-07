@@ -1,4 +1,4 @@
-const CACHE_NAME = "nova-library-v1";
+const CACHE_NAME = "nova-library-v2";
 
 const APP_FILES = [
   "./",
@@ -10,9 +10,7 @@ const APP_FILES = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(APP_FILES);
-    })
+    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
   );
 
   self.skipWaiting();
@@ -20,13 +18,13 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
+    caches.keys().then(keys =>
+      Promise.all(
         keys
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
-      );
-    })
+      )
+    )
   );
 
   self.clients.claim();
@@ -40,10 +38,8 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(event.request).then(response => {
+    fetch(event.request)
+      .then(response => {
         if (
           response &&
           response.status === 200 &&
@@ -57,8 +53,7 @@ self.addEventListener("fetch", event => {
         }
 
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
-        
