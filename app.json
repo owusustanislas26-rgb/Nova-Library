@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Nova Library",
+    "slug": "nova-library",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.novalibrary.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#101A2C"
+      }
+    }
+  }
+}
