@@ -1,24 +1,39 @@
+/* =========================================
+   NOVA LIBRARY — DESIGN MODERNE
+   Couleurs : Bleu nuit, or et blanc
+========================================= */
+
 :root {
-  --navy: #101A2C;
-  --navy-light: #1D2D48;
-  --gold: #E5B95C;
-  --background: #F4F6FA;
-  --white: #FFFFFF;
-  --muted: #758096;
-  --border: #E3E8F0;
-  --success: #18794E;
+  --primary: #142b52;
+  --primary-dark: #0b1932;
+  --primary-light: #244777;
+  --gold: #e7b936;
+  --gold-light: #fff3c9;
+  --white: #ffffff;
+  --background: #f4f6fb;
+  --text: #26344b;
+  --muted: #718096;
+  --border: #e2e8f0;
+  --success: #168653;
+  --danger: #d83b45;
+  --shadow: 0 8px 25px rgba(20, 43, 82, 0.09);
+  --radius: 16px;
 }
 
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  padding: 0;
   font-family: Arial, Helvetica, sans-serif;
   background: var(--background);
-  color: var(--navy);
+  color: var(--text);
   line-height: 1.6;
 }
 
@@ -26,370 +41,424 @@ body {
   display: none !important;
 }
 
-.header {
-  background: var(--navy);
+/* HEADER */
+
+header {
+  background: linear-gradient(
+    120deg,
+    var(--primary-dark),
+    var(--primary)
+  );
   color: var(--white);
-  padding: 18px 6%;
+  padding: 18px 5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
 }
 
-.logo {
-  color: var(--gold);
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.profile {
-  border: 1px solid var(--gold);
-  color: var(--gold);
-  background: transparent;
-  padding: 9px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-main {
-  width: 100%;
-  max-width: 1150px;
-  margin: auto;
-  padding: 25px 5%;
-}
-
-.welcome {
-  background: linear-gradient(135deg, var(--navy), var(--navy-light));
-  color: var(--white);
-  padding: 45px 30px;
-  border-radius: 18px;
-  margin-bottom: 30px;
-}
-
-.welcome p {
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-.welcome h1 {
-  font-size: clamp(27px, 5vw, 42px);
-  line-height: 1.2;
-  margin-bottom: 15px;
-}
-
-.welcome span {
-  color: #DCE3EF;
-  display: block;
-  max-width: 600px;
-}
-
-/* CONNEXION ET INSCRIPTION */
-
-.auth-card {
-  background: var(--white);
-  max-width: 520px;
-  margin: 35px auto;
-  padding: 30px;
-  border-radius: 18px;
-  box-shadow: 0 8px 30px rgba(16, 26, 44, 0.08);
-  border: 1px solid var(--border);
-}
-
-.auth-card h2 {
+header h1 {
+  margin: 0;
   font-size: 25px;
-  margin-bottom: 8px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
 }
 
-.auth-card > p {
-  color: var(--muted);
-  margin-bottom: 25px;
+header h1::first-letter {
+  color: var(--gold);
 }
 
-.auth-card h3 {
-  margin-bottom: 17px;
+header button {
+  background: var(--gold);
+  color: var(--primary-dark);
+  font-weight: bold;
+}
+
+/* TITRES */
+
+h1, h2, h3 {
+  color: var(--primary);
+}
+
+h2 {
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+
+h3 {
   font-size: 19px;
 }
 
-.auth-card form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+/* CONTENU PRINCIPAL */
 
-.auth-card label {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.auth-card input,
-.search-section input {
+main {
   width: 100%;
-  padding: 15px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  outline: none;
-  font-size: 15px;
+  max-width: 1200px;
+  margin: auto;
+  padding: 25px 20px 45px;
+}
+
+/* FORMULAIRES */
+
+form,
+.auth-card,
+#adminSection {
   background: var(--white);
-  margin-bottom: 10px;
+  border-radius: var(--radius);
+  padding: 25px;
+  box-shadow: var(--shadow);
 }
 
-.auth-card input:focus,
-.search-section input:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(229, 185, 92, 0.15);
-}
-
-.auth-card form button {
-  padding: 14px;
-  border: none;
-  border-radius: 9px;
-  background: var(--navy);
-  color: var(--white);
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 14px 15px;
+  margin: 8px 0 17px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   font-size: 15px;
-  font-weight: bold;
+  font-family: inherit;
+  background: #fbfcff;
+  color: var(--text);
+  outline: none;
+  transition: 0.2s;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(36, 71, 119, 0.12);
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+input[type="file"] {
+  background: var(--white);
   cursor: pointer;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  color: var(--primary);
   margin-top: 8px;
 }
 
-.auth-card form button:hover {
-  background: var(--navy-light);
-}
+/* BOUTONS */
 
-.auth-card hr {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 28px 0;
-}
-
-#authMessage {
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
   font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 13px rgba(0,0,0,0.13);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+#loginButton,
+#signupButton,
+#saveDocumentButton {
+  background: var(--primary);
+  color: var(--white);
+}
+
+#forgotPasswordButton,
+#cancelEditButton {
+  background: #edf1f7;
+  color: var(--primary);
+}
+
+#logoutButton {
+  background: var(--danger);
+  color: var(--white);
+}
+
+#adminToggleButton {
+  background: var(--gold);
+  color: var(--primary-dark);
+}
+
+#adminDocumentList button {
+  margin: 5px 4px 5px 0;
+}
+
+#adminDocumentList button:first-of-type {
+  background: var(--primary);
+  color: var(--white);
+}
+
+#adminDocumentList button:last-of-type {
+  background: var(--danger);
+  color: var(--white);
+}
+
+/* AUTHENTIFICATION */
+
+#authSection {
+  max-width: 480px;
+  margin: 35px auto;
+}
+
+#authSection h2 {
+  text-align: center;
+}
+
+#authSection form {
+  margin-bottom: 20px;
 }
 
 /* RECHERCHE */
 
-.search-section {
-  margin-bottom: 30px;
-}
-
-.search-section input {
-  background: var(--white);
-  margin: 0;
-}
-
-/* CATEGORIES */
-
-.categories-section {
-  margin-bottom: 30px;
-}
-
-.categories-section h2,
-.library-heading h2 {
-  font-size: 22px;
-  margin-bottom: 15px;
-}
-
-.categories {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 4px 0 12px;
-}
-
-.categories button {
-  flex-shrink: 0;
-  padding: 10px 18px;
-  border: 1px solid var(--border);
-  background: var(--white);
+#searchInput {
+  width: 100%;
+  padding: 16px 20px;
   border-radius: 30px;
-  color: var(--navy);
-  cursor: pointer;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  border: 1px solid transparent;
 }
 
-.categories button.active {
-  background: var(--navy);
-  color: var(--white);
-  border-color: var(--navy);
-}
+/* CATÉGORIES */
 
-/* BIBLIOTHEQUE */
-
-.library-section {
-  margin-bottom: 45px;
-}
-
-.library-heading {
+#categoryFilters {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 20px;
+  margin: 20px 0 30px;
 }
 
-.library-heading h2 {
-  margin: 0;
+#categoryFilters button {
+  background: var(--white);
+  color: var(--primary);
+  border: 1px solid var(--border);
 }
 
-.library-heading span {
-  color: var(--muted);
-  font-size: 14px;
+#categoryFilters button:hover,
+#categoryFilters button.active {
+  background: var(--primary);
+  color: var(--white);
 }
 
-.book-list {
+/* LISTE DES LIVRES */
+
+#bookList {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 22px;
+  align-items: stretch;
 }
 
+#bookList > * {
+  min-width: 0;
+}
+
+#bookList img {
+  width: 100%;
+  height: 245px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+#bookList > div,
 .book-card {
   background: var(--white);
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 14px rgba(16, 26, 44, 0.04);
-}
-
-.book-cover {
-  height: 175px;
-  background: var(--navy-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 15px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.25s, box-shadow 0.25s;
   overflow: hidden;
 }
 
-.book-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+#bookList > div:hover,
+.book-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px rgba(20,43,82,0.15);
 }
 
-.default-cover {
-  color: var(--gold);
-  font-size: 48px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+#bookList h3 {
+  margin: 12px 0 6px;
 }
 
-.default-cover small {
-  font-size: 11px;
-  letter-spacing: 2px;
-  margin-top: 5px;
-}
-
-.book-info {
-  padding: 18px;
-}
-
-.book-category {
-  color: #96701E;
-  background: #FFF6DF;
-  padding: 5px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.book-info h3 {
-  margin: 13px 0 6px;
-  font-size: 18px;
-}
-
-.book-info p {
+#bookList p {
   color: var(--muted);
   font-size: 14px;
-  margin-bottom: 15px;
 }
 
-.read-button {
+#bookList button {
+  background: var(--gold);
+  color: var(--primary-dark);
   width: 100%;
-  padding: 12px;
-  border: none;
-  background: var(--navy);
-  color: var(--white);
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
+  margin-top: 10px;
 }
 
-.read-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+/* ADMINISTRATION */
+
+#adminSection {
+  margin-top: 25px;
 }
 
-.empty-state {
-  background: var(--white);
-  padding: 30px;
+#adminSection h2 {
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 12px;
+}
+
+#documentForm {
+  margin-bottom: 30px;
+}
+
+#adminDocumentList {
+  display: grid;
+  gap: 15px;
+}
+
+#adminDocumentList > div {
+  padding: 18px;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  text-align: center;
-  color: var(--muted);
-  grid-column: 1 / -1;
+  background: #fbfcff;
+}
+
+#adminDocumentList h3 {
+  margin-top: 0;
+}
+
+/* MESSAGES */
+
+#adminMessage {
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+#adminMessage:empty {
+  display: none;
 }
 
 /* PIED DE PAGE */
 
 footer {
-  background: var(--navy);
+  background: var(--primary-dark);
   color: var(--white);
   text-align: center;
-  padding: 30px 15px;
-}
-
-footer h3 {
-  color: var(--gold);
-  margin-bottom: 8px;
+  padding: 25px 15px;
+  margin-top: 40px;
 }
 
 footer p {
-  color: #DCE3EF;
-  margin-bottom: 12px;
+  margin: 5px;
+  color: #dce5f4;
 }
 
-footer small {
-  color: #AAB5C7;
+/* ANIMATIONS */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* TABLETTES ET ORDINATEURS */
+#bookList > * {
+  animation: fadeIn 0.4s ease both;
+}
 
-@media (min-width: 700px) {
+/* TABLETTES */
+
+@media (max-width: 768px) {
+  header {
+    padding: 16px 4%;
+  }
+
+  header h1 {
+    font-size: 22px;
+  }
+
   main {
-    padding-top: 35px;
+    padding: 20px 14px 35px;
   }
 
-  .book-list {
+  #bookList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
   }
 
-  .welcome {
-    padding: 60px 50px;
-  }
-}
-
-@media (min-width: 1000px) {
-  .book-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  #bookList img {
+    height: 190px;
   }
 
-  .auth-card {
-    padding: 38px;
+  form,
+  #adminSection {
+    padding: 18px;
   }
 }
 
-/* PETITS ECRANS */
+/* PETITS TÉLÉPHONES */
 
-@media (max-width: 380px) {
-  .auth-card {
-    padding: 20px 16px;
+@media (max-width: 420px) {
+  header {
+    justify-content: center;
+    text-align: center;
   }
 
-  .logo {
-    font-size: 17px;
+  header h1 {
+    width: 100%;
   }
 
-  .welcome {
-    padding: 30px 20px;
+  header button {
+    flex: 1;
+  }
+
+  main {
+    padding: 15px 10px 30px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  #bookList {
+    gap: 10px;
+  }
+
+  #bookList img {
+    height: 155px;
+  }
+
+  #bookList > div,
+  .book-card {
+    padding: 10px;
+  }
+
+  #bookList h3 {
+    font-size: 15px;
+  }
+
+  #bookList p {
+    font-size: 12px;
+  }
+
+  button {
+    padding: 11px 13px;
   }
 }
