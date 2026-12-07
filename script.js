@@ -1,6 +1,7 @@
 /* =========================================
    NOVA LIBRARY
-   Bibliothèque, administration et favoris
+   Bibliothèque, administration, favoris
+   et profils utilisateurs
 ========================================= */
 
 // 1. CONFIGURATION SUPABASE
@@ -18,31 +19,29 @@ const client = window.supabase.createClient(
 const authSection = document.getElementById("authSection");
 const librarySection = document.getElementById("librarySection");
 const adminSection = document.getElementById("adminSection");
+const profileSection = document.getElementById("profileSection");
+
+const profileToggleButton = document.getElementById("profileToggleButton");
+const favoritesToggleButton = document.getElementById("favoritesToggleButton");
+const adminToggleButton = document.getElementById("adminToggleButton");
+const logoutButton = document.getElementById("logoutButton");
 
 const favoritesSection = document.getElementById("favoritesSection");
 const favoritesList = document.getElementById("favoritesList");
 const favoriteCount = document.getElementById("favoriteCount");
-const favoritesToggleButton = document.getElementById("favoritesToggleButton");
 
 const loginForm = document.getElementById("loginForm");
 const signupForm = document.getElementById("signupForm");
-
 const loginEmail = document.getElementById("loginEmail");
 const loginPassword = document.getElementById("loginPassword");
 const signupEmail = document.getElementById("signupEmail");
 const signupPassword = document.getElementById("signupPassword");
-
-const authMessage = document.getElementById("authMessage");
-const adminMessage = document.getElementById("adminMessage");
-
-const logoutButton = document.getElementById("logoutButton");
 const forgotPasswordButton = document.getElementById("forgotPasswordButton");
-const adminToggleButton = document.getElementById("adminToggleButton");
+const authMessage = document.getElementById("authMessage");
 
 const searchInput = document.getElementById("searchInput");
 const bookList = document.getElementById("bookList");
 const bookCount = document.getElementById("bookCount");
-
 const categoryButtons = document.querySelectorAll("#categories button");
 
 const documentForm = document.getElementById("documentForm");
@@ -52,11 +51,27 @@ const addedByName = document.getElementById("addedByName");
 const documentCategory = document.getElementById("documentCategory");
 const documentFile = document.getElementById("documentFile");
 const coverFile = document.getElementById("coverFile");
-
 const saveDocumentButton = document.getElementById("saveDocumentButton");
 const cancelEditButton = document.getElementById("cancelEditButton");
 const formTitle = document.getElementById("formTitle");
 const adminDocumentList = document.getElementById("adminDocumentList");
+const adminMessage = document.getElementById("adminMessage");
+
+// Profil
+
+const profileMessage = document.getElementById("profileMessage");
+const profileForm = document.getElementById("profileForm");
+const profileFirstName = document.getElementById("profileFirstName");
+const profileLastName = document.getElementById("profileLastName");
+const profileEmail = document.getElementById("profileEmail");
+const profileAvatarFile = document.getElementById("profileAvatarFile");
+const profileAvatar = document.getElementById("profileAvatar");
+const profileAvatarPlaceholder = document.getElementById("profileAvatarPlaceholder");
+const saveProfileButton = document.getElementById("saveProfileButton");
+
+const profileViewsCount = document.getElementById("profileViewsCount");
+const profileFavoritesCount = document.getElementById("profileFavoritesCount");
+const profileHistoryList = document.getElementById("profileHistoryList");
 
 // 3. VARIABLES
 
@@ -65,22 +80,24 @@ let isAdmin = false;
 let selectedCategory = "Tout";
 let documentsList = [];
 let editingDocumentId = null;
-
-// Les favoris de l'utilisateur connecté
 let favoriteDocumentIds = new Set();
+let currentProfile = null;
 
 // 4. MESSAGES
 
 function showMessage(message, isError = false) {
   authMessage.textContent = message;
   authMessage.style.color = isError ? "#c0392b" : "#18794e";
-  authMessage.style.margin = "12px 0";
 }
 
 function showAdminMessage(message, isError = false) {
   adminMessage.textContent = message;
   adminMessage.style.color = isError ? "#c0392b" : "#18794e";
-  adminMessage.style.margin = "12px 0";
+}
+
+function showProfileMessage(message, isError = false) {
+  profileMessage.textContent = message;
+  profileMessage.style.color = isError ? "#c0392b" : "#18794e";
 }
 
 // 5. SECURISER LES TEXTES
@@ -99,7 +116,7 @@ function escapeHTML(value = "") {
   });
 }
 
-// 6. CREATION DE COMPTE
+// 6. INSCRIPTION
 
 signupForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -174,9 +191,7 @@ forgotPasswordButton.addEventListener("click", async () => {
     return;
   }
 
-  showMessage(
-    "Consultez votre boîte e-mail pour réinitialiser votre mot de passe."
-  );
+  showMessage("Consultez votre boîte e-mail pour réinitialiser votre mot de passe.");
 });
 
 // 9. DECONNEXION
@@ -195,7 +210,7 @@ async function checkAdminRole() {
   const { data, error } = await client.rpc("is_library_admin");
 
   if (error) {
-    console.error("Erreur de vérification administrateur :", error);
+    console.error("Erreur administrateur :", error);
     return false;
   }
 
@@ -204,41 +219,51 @@ async function checkAdminRole() {
 
 // 11. AFFICHER LES SECTIONS
 
+function closeAllSections() {
+  librarySection.hidden = true;
+  favoritesSection.hidden = true;
+  adminSection.hidden = true;
+  profileSection.hidden = true;
+}
+
 async function updateInterface(user) {
   currentUser = user;
 
   if (!user) {
     authSection.hidden = false;
-    librarySection.hidden = true;
-    adminSection.hidden = true;
-    favoritesSection.hidden = true;
+    closeAllSections();
 
     logoutButton.hidden = true;
-    adminToggleButton.hidden = true;
+    profileToggleButton.hidden = true;
     favoritesToggleButton.hidden = true;
+    adminToggleButton.hidden = true;
 
     documentsList = [];
     favoriteDocumentIds.clear();
+    currentProfile = null;
     isAdmin = false;
 
     return;
   }
 
   authSection.hidden = true;
+  closeAllSections();
+
   librarySection.hidden = false;
-  adminSection.hidden = true;
-  favoritesSection.hidden = true;
 
   logoutButton.hidden = false;
+  profileToggleButton.hidden = false;
   favoritesToggleButton.hidden = false;
+
+  profileToggleButton.textContent = "Mon profil";
   favoritesToggleButton.textContent = "Mes favoris";
 
   isAdmin = await checkAdminRole();
-
   adminToggleButton.hidden = !isAdmin;
 
   await loadDocuments();
   await loadFavorites();
+  await loadProfile();
 
   if (isAdmin) {
     await loadAdminDocuments();
@@ -323,11 +348,8 @@ function displayDocuments() {
 
         <div class="book-info">
           <span class="book-category">${category}</span>
-
           <h3>${title}</h3>
-
           <p>${description}</p>
-
           <p><small>Ajouté par : ${author}</small></p>
 
           <button
@@ -351,7 +373,7 @@ function displayDocuments() {
   }).join("");
 }
 
-// 14. CHARGER LES FAVORIS DE L'UTILISATEUR
+// 14. CHARGER LES FAVORIS
 
 async function loadFavorites() {
   if (!currentUser) return;
@@ -364,7 +386,6 @@ async function loadFavorites() {
   if (error) {
     console.error("Erreur de chargement des favoris :", error);
     favoriteDocumentIds.clear();
-    displayDocuments();
     displayFavorites();
     return;
   }
@@ -377,9 +398,374 @@ async function loadFavorites() {
   displayFavorites();
 }
 
-// 15. AFFICHER LA LISTE DES FAVORIS
+// 15. AFFICHER LES FAVORIS
 
 function displayFavorites() {
+  if (!currentUser) return;
+
+  const favoriteDocuments = documentsList.filter(item =>
+    favoriteDocumentIds.has(item.id)
+  );
+
+  favoriteCount.textContent = favoriteDocuments.length;
+
+  if (profileFavoritesCount) {
+    profileFavoritesCount.textContent = favoriteDocumentIds.size;
+  }
+
+  if (favoriteDocuments.length === 0) {
+    favoritesList.innerHTML = `
+      <div class="empty-state">
+        <h3>Aucun favori pour le moment</h3>
+        <p>Ajoutez des livres ou des PDF à vos favoris pour les retrouver ici.</p>
+      </div>
+    `;
+    return;
+  }
+
+  favoritesList.innerHTML = favoriteDocuments.map(item => {
+    const title = escapeHTML(item.title);
+    const description = escapeHTML(item.description || "Document numérique");
+    const category = escapeHTML(item.category || "Autres");
+    const author = escapeHTML(item.added_by_name || "Non renseigné");
+
+    const cover = item.cover_url
+      ? `<img src="${escapeHTML(item.cover_url)}" alt="${title}" loading="lazy">`
+      : `<div class="default-cover">📚<small>NOVA LIBRARY</small></div>`;
+
+    return `
+      <article class="book-card">
+        <div class="book-cover">${cover}</div>
+
+        <div class="book-info">
+          <span class="book-category">${category}</span>
+          <h3>${title}</h3>
+          <p>${description}</p>
+          <p><small>Ajouté par : ${author}</small></p>
+
+          <button
+            class="favorite-button"
+            type="button"
+            data-favorite-id="${escapeHTML(item.id)}"
+          >
+            ♥ Retirer des favoris
+          </button>
+
+          <button
+            class="read-button"
+            type="button"
+            data-document-id="${escapeHTML(item.id)}"
+          >
+            Consulter le PDF
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+// 16. AJOUTER OU RETIRER UN FAVORI
+
+async function toggleFavorite(documentId, button) {
+  if (!currentUser) return;
+
+  const wasFavorite = favoriteDocumentIds.has(documentId);
+
+  button.disabled = true;
+
+  try {
+    if (wasFavorite) {
+      const { error } = await client
+        .from("document_favorites")
+        .delete()
+        .eq("user_id", currentUser.id)
+        .eq("document_id", documentId);
+
+      if (error) throw error;
+
+      favoriteDocumentIds.delete(documentId);
+
+    } else {
+      const { error } = await client
+        .from("document_favorites")
+        .insert({
+          user_id: currentUser.id,
+          document_id: documentId
+        });
+
+      if (error) throw error;
+
+      favoriteDocumentIds.add(documentId);
+    }
+
+    displayDocuments();
+    displayFavorites();
+
+  } catch (error) {
+    console.error(error);
+    alert("Impossible de modifier ce favori : " + error.message);
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function handleFavoriteClick(event) {
+  const button = event.target.closest("[data-favorite-id]");
+
+  if (!button) return;
+
+  toggleFavorite(button.dataset.favoriteId, button);
+}
+
+bookList.addEventListener("click", handleFavoriteClick);
+favoritesList.addEventListener("click", handleFavoriteClick);
+
+// 17. NAVIGATION FAVORIS
+
+favoritesToggleButton.addEventListener("click", () => {
+  if (!currentUser) return;
+
+  const opening = favoritesSection.hidden;
+
+  closeAllSections();
+
+  if (opening) {
+    favoritesSection.hidden = false;
+    favoritesToggleButton.textContent = "Retour à la bibliothèque";
+    displayFavorites();
+  } else {
+    librarySection.hidden = false;
+    favoritesToggleButton.textContent = "Mes favoris";
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// 18. OUVRIR UN PDF ET ENREGISTRER LA CONSULTATION
+
+bookList.addEventListener("click", openPDF);
+favoritesList.addEventListener("click", openPDF);
+
+async function openPDF(event) {
+  const button = event.target.closest("[data-document-id]");
+
+  if (!button || !currentUser) return;
+
+  const selectedDocument = documentsList.find(
+    item => item.id === button.dataset.documentId
+  );
+
+  if (!selectedDocument) return;
+
+  const newTab = window.open("about:blank", "_blank");
+
+  if (!newTab) {
+    alert("Autorisez les fenêtres pop-up pour consulter les PDF.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Ouverture...";
+
+  const { data, error } = await client.storage
+    .from("library-pdfs")
+    .createSignedUrl(selectedDocument.file_path, 300);
+
+  button.disabled = false;
+  button.textContent = "Consulter le PDF";
+
+  if (error) {
+    newTab.close();
+    alert("Impossible d'ouvrir ce PDF : " + error.message);
+    return;
+  }
+
+  newTab.location.href = data.signedUrl;
+
+  // Enregistrer la consultation après création du lien sécurisé
+
+  const { error: viewError } = await client
+    .from("document_views")
+    .insert({
+      user_id: currentUser.id,
+      document_id: selectedDocument.id
+    });
+
+  if (viewError) {
+    console.error("Erreur d'enregistrement de la lecture :", viewError);
+  } else if (!profileSection.hidden) {
+    await loadProfileStatsAndHistory();
+  }
+}
+
+// 19. RECHERCHE ET CATEGORIES
+
+searchInput.addEventListener("input", displayDocuments);
+
+categoryButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    selectedCategory = button.dataset.category;
+
+    categoryButtons.forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+
+    displayDocuments();
+  });
+});
+
+// 20. NAVIGATION ADMINISTRATION
+
+adminToggleButton.addEventListener("click", async () => {
+  if (!isAdmin) return;
+
+  const opening = adminSection.hidden;
+
+  closeAllSections();
+
+  if (opening) {
+    adminSection.hidden = false;
+    await loadAdminDocuments();
+  } else {
+    librarySection.hidden = false;
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// 21. NOM DE FICHIER UNIQUE
+
+function makeFilePath(file) {
+  const extension = file.name.split(".").pop().toLowerCase();
+  return `${crypto.randomUUID()}.${extension}`;
+}
+
+// 22. TELECHARGER UN PDF
+
+async function uploadPDF(file) {
+  if (
+    file.type !== "application/pdf" &&
+    !file.name.toLowerCase().endsWith(".pdf")
+  ) {
+    throw new Error("Le fichier doit être un PDF.");
+  }
+
+  if (file.size > 50 * 1024 * 1024) {
+    throw new Error("Le PDF ne doit pas dépasser 50 Mo.");
+  }
+
+  const path = makeFilePath(file);
+
+  const { error } = await client.storage
+    .from("library-pdfs")
+    .upload(path, file, {
+      contentType: "application/pdf",
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  return path;
+}
+
+// 23. TELECHARGER UNE COUVERTURE
+
+async function uploadCover(file) {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("La couverture doit être une image JPG, PNG ou WEBP.");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("La couverture ne doit pas dépasser 5 Mo.");
+  }
+
+  const path = makeFilePath(file);
+
+  const { error } = await client.storage
+    .from("library-covers")
+    .upload(path, file, {
+      contentType: file.type,
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  const { data } = client.storage
+    .from("library-covers")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+// 24. ENREGISTRER UN DOCUMENT
+
+documentForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser || !isAdmin) {
+    showAdminMessage("Accès administrateur refusé.", true);
+    return;
+  }
+
+  const title = documentTitle.value.trim();
+  const description = documentDescription.value.trim();
+  const author = addedByName.value.trim();
+  const category = documentCategory.value;
+
+  const pdf = documentFile.files[0];
+  const cover = coverFile.files[0];
+
+  if (!title || !author) {
+    showAdminMessage("Le titre et le nom de l'ajoutant sont obligatoires.", true);
+    return;
+  }
+
+  if (!editingDocumentId && !pdf) {
+    showAdminMessage("Sélectionnez un fichier PDF.", true);
+    return;
+  }
+
+  saveDocumentButton.disabled = true;
+  showAdminMessage("Publication en cours...");
+
+  let uploadedPDFPath = null;
+  let uploadedCoverPath = null;
+
+  try {
+    let existingDocument = null;
+
+    if (editingDocumentId) {
+      existingDocument = documentsList.find(
+        item => item.id === editingDocumentId
+      );
+
+      if (!existingDocument) {
+        throw new Error("Document introuvable.");
+      }
+    }
+
+    let filePath = existingDocument?.file_path || null;
+    let coverUrl = existingDocument?.cover_url || null;
+
+    if (pdf) {
+      filePath = await uploadPDF(pdf);
+      uploadedPDFPath = filePath;
+    }
+
+    if (cover) {
+      coverUrl = await uploadCover(cover);
+      uploadedCoverPath = coverUrl.split("/library-covers/").pop();
+    }
+
+    const documentData = {
+      title,
+      description,
+      category,
+      file_path: filePath,
+      cover_url: coverUrl,
+      n displayFavorites() {
   if (!currentUser) return;
 
   const favoriteDocuments = documentsList.filter(item =>
