@@ -462,3 +462,168 @@ footer p {
     padding: 11px 13px;
   }
 }
+
+
+/* =====================================
+   NOVA LIBRARY — CARTES DE DOCUMENTS
+===================================== */
+
+#bookList {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 25px;
+}
+
+.book-card {
+  background: #ffffff;
+  border: 1px solid #e7eaf0;
+  border-radius: 18px;
+  padding: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 22px rgba(20, 43, 82, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 15px 30px rgba(20, 43, 82, 0.15);
+}
+
+.book-cover {
+  width: 100%;
+  height: 270px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #edf1f7;
+}
+
+.book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.book-card:hover .book-cover img {
+  transform: scale(1.04);
+}
+
+.default-cover {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(145deg, #10264b, #244777);
+  color: #e7b936;
+  font-size: 55px;
+  font-weight: bold;
+}
+
+.default-cover small {
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.book-info {
+  padding: 12px 5px 5px;
+}
+
+.book-category {
+  display: inline-block;
+  padding: 5px 12px;
+  margin-bottom: 8px;
+  background: #fff3c9;
+  color: #795900;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.book-info h3 {
+  color: #142b52;
+  font-size: 17px;
+  line-height: 1.4;
+  margin: 8px 0;
+}
+
+.book-info p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.book-info p small {
+  color: #52627a;
+  font-size: 12px;
+}
+
+.read-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #142b52;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.read-button:hover {
+  background: #244777;
+}
+
+.read-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.admin-document {
+  border-left: 4px solid #e7b936;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 35px 20px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+/* ADAPTATION AUX TÉLÉPHONES */
+
+@media (max-width: 480px) {
+  #bookList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .book-card {
+    padding: 9px;
+    border-radius: 13px;
+  }
+
+  .book-cover {
+    height: 175px;
+  }
+
+  .book-info {
+    padding: 9px 2px 3px;
+  }
+
+  .book-info h3 {
+    font-size: 14px;
+  }
+
+  .book-info p {
+    font-size: 12px;
+  }
+
+  .read-button {
+    padding: 11px 5px;
+    font-size: 12px;
+  }
+     }
+     
