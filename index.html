@@ -3,288 +3,285 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101A2C">
-  <meta name="description" content="Nova Library, votre bibliothèque numérique.">
-  <title>Nova Library</title>
+  <meta name="theme-color" content="#101827">
+
+  <title>Nova Library — Bibliothèque numérique</title>
+
+  <meta name="description" content="Nova Library, votre bibliothèque numérique pour consulter et télécharger gratuitement des documents éducatifs.">
+
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
+
+  <link rel="icon" href="favicon.ico">
+
 </head>
+
 <body>
 
-  <header class="header">
-    <div class="logo">NOVA LIBRARY</div>
+  <header class="main-header">
+    <div class="header-content">
 
-    <div>
-      <button id="profileToggleButton" hidden>Mon profil</button>
-      <button id="favoritesToggleButton" hidden>Mes favoris</button>
-      <button id="adminToggleButton" hidden>Administration</button>
-      <button id="logoutButton" class="profile" hidden>Quitter</button>
+      <div class="logo">
+        <h1>Nova Library</h1>
+        <p>Votre bibliothèque numérique</p>
+      </div>
+
+      <nav>
+        <button id="adminToggleButton" type="button">
+          Administration
+        </button>
+      </nav>
+
     </div>
   </header>
 
+
   <main>
 
-    <section class="welcome">
-      <p>BIENVENUE DANS</p>
-      <h1>Votre espace de lecture.</h1>
-      <span>Découvrez et consultez vos livres et documents préférés.</span>
+    <!-- BIBLIOTHÈQUE PUBLIQUE -->
+
+    <section id="librarySection">
+
+      <div class="hero">
+        <h2>Bienvenue dans Nova Library</h2>
+
+        <p>
+          Découvrez, consultez et téléchargez gratuitement
+          des livres et des documents éducatifs.
+        </p>
+      </div>
+
+
+      <div class="library-tools">
+
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Rechercher un document..."
+          aria-label="Rechercher un document"
+        >
+
+        <select id="categoryFilter" aria-label="Filtrer par catégorie">
+          <option value="">Toutes les catégories</option>
+          <option value="Éducation">Éducation</option>
+          <option value="Informatique">Informatique</option>
+          <option value="Sciences">Sciences</option>
+          <option value="Littérature">Littérature</option>
+          <option value="Histoire">Histoire</option>
+          <option value="Langues">Langues</option>
+          <option value="Concours">Concours</option>
+          <option value="Autres">Autres</option>
+        </select>
+
+      </div>
+
+
+      <div id="loadingMessage">
+        Chargement de la bibliothèque...
+      </div>
+
+      <div id="emptyMessage" hidden>
+        Aucun document disponible pour le moment.
+      </div>
+
+      <div id="bookList" class="book-list"></div>
+
     </section>
 
-    <!-- AUTHENTIFICATION -->
-    <section id="authSection">
+
+    <!-- CONNEXION ADMINISTRATEUR UNIQUEMENT -->
+
+    <section id="adminLoginSection" hidden>
+
       <div class="auth-card">
-        <h2>Bienvenue sur Nova Library</h2>
-        <p>Connectez-vous ou créez votre compte pour accéder à la bibliothèque.</p>
-        <div id="authMessage" role="status"></div>
 
-        <form id="loginForm">
-          <h3>Se connecter</h3>
+        <h2>Connexion administrateur</h2>
 
-          <label for="loginEmail">Adresse e-mail</label>
-          <input type="email" id="loginEmail" required placeholder="Votre e-mail">
-
-          <label for="loginPassword">Mot de passe</label>
-          <input type="password" id="loginPassword" required placeholder="Votre mot de passe">
-
-          <button type="submit">Se connecter</button>
-        </form>
-
-        <p style="text-align:center; margin:15px 0;">
-          <button type="button" id="forgotPasswordButton"
-            style="background:transparent;color:#18794e;border:0;cursor:pointer;padding:8px;">
-            Mot de passe oublié ?
-          </button>
+        <p>
+          Cette connexion est réservée à l'administration
+          de Nova Library.
         </p>
 
-        <hr>
+        <form id="adminLoginForm">
 
-        <form id="signupForm">
-          <h3>Créer un compte</h3>
+          <label for="adminEmail">Adresse e-mail</label>
 
-          <label for="signupEmail">Adresse e-mail</label>
-          <input type="email" id="signupEmail" required placeholder="Votre e-mail">
-
-          <label for="signupPassword">Mot de passe</label>
-          <input type="password" id="signupPassword" required minlength="8"
-            placeholder="8 caractères minimum">
-
-          <button type="submit">Créer mon compte</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- BIBLIOTHEQUE -->
-    <section id="librarySection" hidden>
-
-      <section class="search-section">
-        <input type="search" id="searchInput" placeholder="Rechercher un livre...">
-      </section>
-
-      <section class="categories-section">
-        <h2>Explorer les catégories</h2>
-
-        <div class="categories" id="categories">
-          <button class="active" data-category="Tout">Tout</button>
-          <button data-category="Romans">Romans</button>
-          <button data-category="Éducation">Éducation</button>
-          <button data-category="Informatique">Informatique</button>
-          <button data-category="Sciences">Sciences</button>
-          <button data-category="Histoire">Histoire</button>
-          <button data-category="Autres">Autres</button>
-        </div>
-      </section>
-
-      <section class="library-section">
-        <div class="library-heading">
-          <h2>Bibliothèque</h2>
-          <span id="bookCount">0 document(s)</span>
-        </div>
-
-        <div id="bookList" class="book-list"></div>
-      </section>
-
-      <!-- MES FAVORIS -->
-      <section id="favoritesSection" class="favorites-section" hidden>
-        <div class="library-heading">
-          <h2>Mes favoris</h2>
-          <span id="favoriteCount">0 favori(s)</span>
-        </div>
-
-        <p>Retrouvez ici tous les documents que vous avez enregistrés.</p>
-
-        <div id="favoritesList" class="book-list"></div>
-      </section>
-
-    </section>
-
-    <!-- MON PROFIL -->
-    <section id="profileSection" hidden>
-      <div class="auth-card">
-
-        <h2>Mon profil</h2>
-        <p>Gérez vos informations personnelles et consultez votre activité.</p>
-
-        <div id="profileMessage" role="status"></div>
-
-        <div class="profile-avatar-area">
-          <img
-            id="profileAvatar"
-            src=""
-            alt="Photo de profil"
-            hidden
-            style="width:120px;height:120px;object-fit:cover;border-radius:50%;"
-          >
-
-          <div id="profileAvatarPlaceholder"
-            style="width:120px;height:120px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:40px;">
-            👤
-          </div>
-        </div>
-
-        <form id="profileForm">
-
-          <label for="profileFirstName">Prénom</label>
-          <input
-            type="text"
-            id="profileFirstName"
-            maxlength="80"
-            placeholder="Votre prénom"
-          >
-
-          <label for="profileLastName">Nom</label>
-          <input
-            type="text"
-            id="profileLastName"
-            maxlength="80"
-            placeholder="Votre nom"
-          >
-
-          <label for="profileEmail">Adresse e-mail</label>
           <input
             type="email"
-            id="profileEmail"
-            readonly
+            id="adminEmail"
+            placeholder="Votre adresse e-mail"
+            autocomplete="username"
+            required
           >
 
-          <label for="profileAvatarFile">Photo de profil</label>
+          <label for="adminPassword">Mot de passe</label>
+
           <input
-            type="file"
-            id="profileAvatarFile"
-            accept="image/jpeg,image/png,image/webp"
+            type="password"
+            id="adminPassword"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            required
           >
 
-          <button type="submit" id="saveProfileButton">
-            Enregistrer mon profil
+          <button type="submit" id="adminLoginButton">
+            Se connecter
           </button>
 
         </form>
 
-        <hr>
+        <p id="adminLoginMessage"></p>
 
-        <h3>Mes statistiques</h3>
-
-        <div class="profile-stats">
-          <div class="stat-card">
-            <h2 id="profileViewsCount">0</h2>
-            <p>Consultations</p>
-          </div>
-
-          <div class="stat-card">
-            <h2 id="profileFavoritesCount">0</h2>
-            <p>Favoris</p>
-          </div>
-        </div>
-
-        <hr>
-
-        <h3>Mes dernières lectures</h3>
-        <div id="profileHistoryList">
-          <p>Votre historique apparaîtra ici.</p>
-        </div>
+        <button type="button" id="backToLibraryButton">
+          Retour à la bibliothèque
+        </button>
 
       </div>
+
     </section>
 
-    <!-- ADMINISTRATION -->
+
+    <!-- ESPACE ADMINISTRATEUR -->
+
     <section id="adminSection" hidden>
-      <div class="auth-card admin-card">
 
-        <h2>Tableau de bord administrateur</h2>
-        <p>Ajouter et gérer les livres et documents de Nova Library.</p>
+      <div class="admin-header">
 
-        <div id="adminMessage" role="status"></div>
+        <h2>Administration de Nova Library</h2>
+
+        <p>
+          Gérez les livres et les documents de votre bibliothèque.
+        </p>
+
+        <button type="button" id="adminLogoutButton">
+          Déconnexion administrateur
+        </button>
+
+      </div>
+
+
+      <!-- FORMULAIRE D'AJOUT ET DE MODIFICATION -->
+
+      <div class="admin-card">
+
+        <h3 id="documentFormTitle">
+          Ajouter un nouveau document
+        </h3>
 
         <form id="documentForm">
-          <h3 id="formTitle">Ajouter un document</h3>
+
+          <input type="hidden" id="documentId">
 
           <label for="documentTitle">Titre du document</label>
-          <input type="text" id="documentTitle" required maxlength="200"
-            placeholder="Exemple : Introduction à l'informatique">
+
+          <input
+            type="text"
+            id="documentTitle"
+            placeholder="Exemple : Guide de réussite scolaire"
+            required
+          >
 
           <label for="documentDescription">Description</label>
-          <textarea id="documentDescription" rows="4"
-            placeholder="Présentez brièvement ce document..."></textarea>
 
-          <label for="addedByName">Nom de la personne qui ajoute le document</label>
-          <input type="text" id="addedByName" required maxlength="120"
-            placeholder="Votre nom">
+          <textarea
+            id="documentDescription"
+            placeholder="Présentez brièvement le document..."
+            required
+          ></textarea>
 
           <label for="documentCategory">Catégorie</label>
+
           <select id="documentCategory" required>
-            <option value="Romans">Romans</option>
+            <option value="">Choisir une catégorie</option>
             <option value="Éducation">Éducation</option>
             <option value="Informatique">Informatique</option>
             <option value="Sciences">Sciences</option>
+            <option value="Littérature">Littérature</option>
             <option value="Histoire">Histoire</option>
+            <option value="Langues">Langues</option>
+            <option value="Concours">Concours</option>
             <option value="Autres">Autres</option>
           </select>
 
-          <label for="documentFile">Livre ou fichier PDF</label>
-          <input type="file" id="documentFile" accept=".pdf,application/pdf">
+          <label for="addedByName">Nom de l'auteur ou de l'ajoutant</label>
+
+          <input
+            type="text"
+            id="addedByName"
+            placeholder="Nom de la personne"
+            required
+          >
 
           <label for="coverFile">Image de couverture</label>
-          <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp">
 
-          <p class="form-help">
-            Pour un nouveau document, sélectionnez un fichier PDF et une couverture.
-            Pour modifier un document, vous pouvez conserver les fichiers existants.
-          </p>
+          <input
+            type="file"
+            id="coverFile"
+            accept="image/*"
+          >
 
-          <button type="submit" id="saveDocumentButton">Publier le document</button>
-          <button type="button" id="cancelEditButton" hidden>
+          <label for="pdfFile">Fichier PDF</label>
+
+          <input
+            type="file"
+            id="pdfFile"
+            accept="application/pdf,.pdf"
+          >
+
+          <button type="submit" id="saveDocumentButton">
+            Publier le document
+          </button>
+
+          <button
+            type="button"
+            id="cancelEditButton"
+            hidden
+          >
             Annuler la modification
           </button>
+
         </form>
 
-        <hr>
+        <p id="adminMessage"></p>
+
+      </div>
+
+
+      <!-- DOCUMENTS À GÉRER -->
+
+      <div class="admin-card">
 
         <h3>Documents publiés</h3>
-        <p>Consultez, modifiez ou supprimez les documents de la bibliothèque.</p>
 
         <div id="adminDocumentList"></div>
 
       </div>
+
     </section>
 
   </main>
 
-  <footer>
-    <h3>NOVA LIBRARY</h3>
-    <p>Le savoir à portée de main.</p>
-    <small>© 2026 Nova Library</small>
+
+  <footer class="main-footer">
+
+    <p>
+      © 2026 Nova Library — Tous droits réservés.
+    </p>
+
+    <p>
+      Le savoir à la portée de tous.
+    </p>
+
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js"></script>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => console.error(error));
-      });
-    }
-  </script>
+  <!-- SUPABASE -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- APPLICATION -->
+
+  <script src="script.js"></script>
 
 </body>
 </html>
