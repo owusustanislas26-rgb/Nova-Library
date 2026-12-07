@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101A2C">
+  <meta name="description" content="Nova Library, votre bibliothèque numérique privée.">
+  <title>Nova Library</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">NOVA LIBRARY</div>
+    <button class="profile" aria-label="Profil">N</button>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <p>BIENVENUE DANS</p>
+      <h1>Votre espace de lecture.</h1>
+      <span>
+        Découvrez, consultez et téléchargez vos livres et documents préférés.
+      </span>
+    </section>
+
+    <section class="search-section">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Rechercher un livre..."
+      >
+    </section>
+
+    <section class="categories-section">
+      <h2>Explorer les catégories</h2>
+      <div class="categories" id="categories">
+        <button class="active" data-category="Tout">Tout</button>
+        <button data-category="Romans">Romans</button>
+        <button data-category="Éducation">Éducation</button>
+        <button data-category="Informatique">Informatique</button>
+        <button data-category="Sciences">Sciences</button>
+        <button data-category="Histoire">Histoire</button>
+      </div>
+    </section>
+
+    <section class="library-section">
+      <div class="library-heading">
+        <h2>Bibliothèque</h2>
+        <span id="bookCount">0 document(s)</span>
+      </div>
+
+      <div id="bookList" class="book-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <h3>NOVA LIBRARY</h3>
+    <p>Le savoir à portée de main.</p>
+    <small>© 2026 Nova Library</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+  </html>
+          
