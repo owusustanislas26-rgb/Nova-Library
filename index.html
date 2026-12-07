@@ -9,23 +9,26 @@
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 </head>
-
 <body>
+
   <header class="header">
     <div class="logo">NOVA LIBRARY</div>
     <div>
+      <button id="favoritesToggleButton" hidden>Mes favoris</button>
       <button id="adminToggleButton" hidden>Administration</button>
       <button id="logoutButton" class="profile" hidden>Quitter</button>
     </div>
   </header>
 
   <main>
+
     <section class="welcome">
       <p>BIENVENUE DANS</p>
       <h1>Votre espace de lecture.</h1>
       <span>Découvrez et consultez vos livres et documents préférés.</span>
     </section>
 
+    <!-- AUTHENTIFICATION -->
     <section id="authSection">
       <div class="auth-card">
         <h2>Bienvenue sur Nova Library</h2>
@@ -34,6 +37,7 @@
 
         <form id="loginForm">
           <h3>Se connecter</h3>
+
           <label for="loginEmail">Adresse e-mail</label>
           <input type="email" id="loginEmail" required placeholder="Votre e-mail">
 
@@ -54,6 +58,7 @@
 
         <form id="signupForm">
           <h3>Créer un compte</h3>
+
           <label for="signupEmail">Adresse e-mail</label>
           <input type="email" id="signupEmail" required placeholder="Votre e-mail">
 
@@ -66,13 +71,16 @@
       </div>
     </section>
 
+    <!-- BIBLIOTHEQUE -->
     <section id="librarySection" hidden>
+
       <section class="search-section">
         <input type="search" id="searchInput" placeholder="Rechercher un livre...">
       </section>
 
       <section class="categories-section">
         <h2>Explorer les catégories</h2>
+
         <div class="categories" id="categories">
           <button class="active" data-category="Tout">Tout</button>
           <button data-category="Romans">Romans</button>
@@ -89,12 +97,28 @@
           <h2>Bibliothèque</h2>
           <span id="bookCount">0 document(s)</span>
         </div>
+
         <div id="bookList" class="book-list"></div>
       </section>
+
+      <!-- MES FAVORIS -->
+      <section id="favoritesSection" class="favorites-section" hidden>
+        <div class="library-heading">
+          <h2>Mes favoris</h2>
+          <span id="favoriteCount">0 favori(s)</span>
+        </div>
+
+        <p>Retrouve ici tous les documents que tu as enregistrés.</p>
+
+        <div id="favoritesList" class="book-list"></div>
+      </section>
+
     </section>
 
+    <!-- ADMINISTRATION -->
     <section id="adminSection" hidden>
       <div class="auth-card admin-card">
+
         <h2>Tableau de bord administrateur</h2>
         <p>Ajouter et gérer les livres et documents de Nova Library.</p>
 
@@ -137,16 +161,21 @@
           </p>
 
           <button type="submit" id="saveDocumentButton">Publier le document</button>
-          <button type="button" id="cancelEditButton" hidden>Annuler la modification</button>
+          <button type="button" id="cancelEditButton" hidden>
+            Annuler la modification
+          </button>
         </form>
 
         <hr>
 
         <h3>Documents publiés</h3>
         <p>Consultez, modifiez ou supprimez les documents de la bibliothèque.</p>
+
         <div id="adminDocumentList"></div>
+
       </div>
     </section>
+
   </main>
 
   <footer>
@@ -166,5 +195,6 @@
       });
     }
   </script>
+
 </body>
 </html>
