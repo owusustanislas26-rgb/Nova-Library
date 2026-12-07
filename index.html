@@ -25,52 +25,95 @@
       <span>Découvrez et consultez vos livres et documents préférés.</span>
     </section>
 
-    <!-- ESPACE DE CONNEXION -->
     <section id="authSection">
 
       <div class="auth-card">
+
         <h2>Bienvenue sur Nova Library</h2>
-        <p>Connectez-vous ou créez votre compte pour accéder à la bibliothèque.</p>
+
+        <p>
+          Connectez-vous ou créez votre compte pour accéder à la bibliothèque.
+        </p>
 
         <div id="authMessage" role="status"></div>
 
         <form id="loginForm">
+
           <h3>Se connecter</h3>
 
           <label for="loginEmail">Adresse e-mail</label>
-          <input type="email" id="loginEmail" required placeholder="Votre e-mail">
+          <input
+            type="email"
+            id="loginEmail"
+            required
+            placeholder="Votre e-mail"
+          >
 
           <label for="loginPassword">Mot de passe</label>
-          <input type="password" id="loginPassword" required placeholder="Votre mot de passe">
+          <input
+            type="password"
+            id="loginPassword"
+            required
+            placeholder="Votre mot de passe"
+          >
 
           <button type="submit">Se connecter</button>
+
         </form>
+
+        <p style="text-align:center; margin:15px 0;">
+          <button
+            type="button"
+            id="forgotPasswordButton"
+            style="background:transparent; color:#18794e; border:0; cursor:pointer; padding:8px;"
+          >
+            Mot de passe oublié ?
+          </button>
+        </p>
 
         <hr>
 
         <form id="signupForm">
+
           <h3>Créer un compte</h3>
 
           <label for="signupEmail">Adresse e-mail</label>
-          <input type="email" id="signupEmail" required placeholder="Votre e-mail">
+          <input
+            type="email"
+            id="signupEmail"
+            required
+            placeholder="Votre e-mail"
+          >
 
           <label for="signupPassword">Mot de passe</label>
-          <input type="password" id="signupPassword" required minlength="8" placeholder="8 caractères minimum">
+          <input
+            type="password"
+            id="signupPassword"
+            required
+            minlength="8"
+            placeholder="8 caractères minimum"
+          >
 
           <button type="submit">Créer mon compte</button>
+
         </form>
+
       </div>
 
     </section>
 
-    <!-- BIBLIOTHEQUE PROTEGEE -->
     <section id="librarySection" hidden>
 
       <section class="search-section">
-        <input type="search" id="searchInput" placeholder="Rechercher un livre...">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Rechercher un livre..."
+        >
       </section>
 
       <section class="categories-section">
+
         <h2>Explorer les catégories</h2>
 
         <div class="categories" id="categories">
@@ -81,15 +124,18 @@
           <button data-category="Sciences">Sciences</button>
           <button data-category="Histoire">Histoire</button>
         </div>
+
       </section>
 
       <section class="library-section">
+
         <div class="library-heading">
           <h2>Bibliothèque</h2>
           <span id="bookCount">0 document(s)</span>
         </div>
 
         <div id="bookList" class="book-list"></div>
+
       </section>
 
     </section>
@@ -103,6 +149,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script src="script.js"></script>
 
   <script>
@@ -115,4 +162,5 @@
   </script>
 
 </body>
-</html>
+  </html>
+            
