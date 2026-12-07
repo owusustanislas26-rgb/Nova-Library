@@ -1,112 +1,278 @@
-const books = [
-  {
-    id: 1,
-    title: "Les bases de l'informatique",
-    author: "Collection Nova",
-    category: "Informatique",
-    icon: "💻",
-    color: "#243B63"
-  },
-  {
-    id: 2,
-    title: "Réussir ses études",
-    author: "Collection Éducation",
-    category: "Éducation",
-    icon: "🎓",
-    color: "#65518C"
-  },
-  {
-    id: 3,
-    title: "Le monde des sciences",
-    author: "Collection Sciences",
-    category: "Sciences",
-    icon: "🔬",
-    color: "#286B63"
-  },
-  {
-    id: 4,
-    title: "Histoires et civilisations",
-    author: "Collection Histoire",
-    category: "Histoire",
-    icon: "📚",
-    color: "#875A38"
-  }
-];
+/* =========================================
+   NOVA LIBRARY
+   Connexion Supabase et bibliothèque
+========================================= */
 
-let selectedCategory = "Tout";
+// 1. CONFIGURATION SUPABASE
+const SUPABASE_URL = "https://ucsyyonavblmxcomckub.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_5zbSBIio6WgtRLRsJTodEA_jfLiwARw";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// 2. ELEMENTS HTML
+const authSection = document.getElementById("authSection");
+const librarySection = document.getElementById("librarySection");
+
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+
+const signupEmail = document.getElementById("signupEmail");
+const signupPassword = document.getElementById("signupPassword");
+
+const authMessage = document.getElementById("authMessage");
+const logoutButton = document.getElementById("logoutButton");
 
 const bookList = document.getElementById("bookList");
 const searchInput = document.getElementById("searchInput");
 const bookCount = document.getElementById("bookCount");
+
 const categoryButtons = document.querySelectorAll(
   "#categories button"
 );
 
-function displayBooks() {
-  const search = searchInput.value.toLowerCase();
+// 3. VARIABLES
+let currentUser = null;
+let selectedCategory = "Tout";
+let documentsList = [];
 
-  const filteredBooks = books.filter(book => {
+// 4. AFFICHER UN MESSAGE
+function showMessage(message, isError = false) {
+  authMessage.textContent = message;
+  authMessage.style.color = isError ? "#c0392b" : "#18794e";
+  authMessage.style.margin = "12px 0";
+}
+
+// 5. SECURISER LE TEXTE HTML
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, character => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return entities[character];
+  });
+}
+
+// 6. CREATION DE COMPTE
+signupForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = signupEmail.value.trim();
+  const password = signupPassword.value;
+
+  showMessage("Création de votre compte...");
+
+  const { data, error } = await client.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+
+  signupForm.reset();
+
+  if (data.session) {
+    showMessage("Compte créé avec succès !");
+  } else {
+    showMessage(
+      "Compte créé ! Vérifiez votre boîte e-mail pour confirmer votre inscription."
+    );
+  }
+});
+
+// 7. CONNEXION
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = loginEmail.value.trim();
+  const password = loginPassword.value;
+
+  showMessage("Connexion en cours...");
+
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showMessage("Connexion impossible : " + error.message, true);
+    return;
+  }
+
+  loginForm.reset();
+  showMessage("Connexion réussie !");
+});
+
+// 8. DECONNEXION
+logoutButton.addEventListener("click", async () => {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert("Erreur : " + error.message);
+  }
+});
+
+// 9. GERER L'AFFICHAGE SELON LA CONNEXION
+async function updateInterface(user) {
+  currentUser = user;
+
+  if (!user) {
+    authSection.hidden = false;
+    librarySection.hidden = true;
+    logoutButton.hidden = true;
+    documentsList = [];
+    return;
+  }
+
+  authSection.hidden = true;
+  librarySection.hidden = false;
+  logoutButton.hidden = false;
+
+  await loadDocuments();
+}
+
+// 10. CHARGER LES DOCUMENTS DE SUPABASE
+async function loadDocuments() {
+  bookList.innerHTML = "<p>Chargement des documents...</p>";
+
+  const { data, error } = await client
+    .from("documents")
+    .select("id, title, description, category, file_path, cover_url, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    bookList.innerHTML =
+      "<p>Impossible de charger les documents. Réessayez plus tard.</p>";
+
+    console.error("Erreur documents :", error);
+    return;
+  }
+
+  documentsList = data || [];
+
+  displayDocuments();
+}
+
+// 11. AFFICHER LES DOCUMENTS
+function displayDocuments() {
+  if (!currentUser) return;
+
+  const search = searchInput.value.trim().toLowerCase();
+
+  const filteredDocuments = documentsList.filter(item => {
+    const title = (item.title || "").toLowerCase();
+    const description = (item.description || "").toLowerCase();
+    const category = item.category || "Autres";
+
     const matchesSearch =
-      book.title.toLowerCase().includes(search) ||
-      book.author.toLowerCase().includes(search);
+      title.includes(search) ||
+      description.includes(search) ||
+      category.toLowerCase().includes(search);
 
     const matchesCategory =
       selectedCategory === "Tout" ||
-      book.category === selectedCategory;
+      category === selectedCategory;
 
     return matchesSearch && matchesCategory;
   });
 
   bookCount.textContent =
-    filteredBooks.length + " document(s)";
+    filteredDocuments.length + " document(s)";
 
-  if (filteredBooks.length === 0) {
+  if (filteredDocuments.length === 0) {
     bookList.innerHTML = `
       <div class="empty-state">
-        <h3>Aucun document trouvé</h3>
-        <p>Essaie une autre recherche ou catégorie.</p>
+        <h3>Aucun document disponible</h3>
+        <p>Les nouveaux livres et PDF apparaîtront ici.</p>
       </div>
     `;
+
     return;
   }
 
-  bookList.innerHTML = filteredBooks.map(book => `
-    <article class="book-card">
-      <div class="book-cover" style="background:${book.color}">
-        <span>${book.icon}</span>
-        <small>NOVA LIBRARY</small>
-      </div>
+  bookList.innerHTML = filteredDocuments.map(item => {
+    const title = escapeHTML(item.title);
+    const description = escapeHTML(item.description || "Document numérique");
+    const category = escapeHTML(item.category || "Autres");
 
-      <div class="book-info">
-        <span class="book-category">${book.category}</span>
-        <h3>${book.title}</h3>
-        <p>${book.author}</p>
+    const cover = item.cover_url
+      ? `<img src="${escapeHTML(item.cover_url)}" alt="${title}" loading="lazy">`
+      : `<div class="default-cover">📚<small>NOVA LIBRARY</small></div>`;
 
-        <button
-          class="read-button"
-          onclick="consultBook(${book.id})"
-        >
-          Consulter
-        </button>
-      </div>
-    </article>
-  `).join("");
+    return `
+      <article class="book-card">
+        <div class="book-cover">
+          ${cover}
+        </div>
+
+        <div class="book-info">
+          <span class="book-category">${category}</span>
+          <h3>${title}</h3>
+          <p>${description}</p>
+
+          <button
+            class="read-button"
+            type="button"
+            data-document-id="${escapeHTML(item.id)}"
+          >
+            Consulter le PDF
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
-function consultBook(id) {
-  const book = books.find(item => item.id === id);
+// 12. OUVRIR UN PDF AVEC UN LIEN TEMPORAIRE SECURISE
+bookList.addEventListener("click", async event => {
+  const button = event.target.closest("[data-document-id]");
 
-  if (!book) return;
+  if (!button || !currentUser) return;
 
-  alert(
-    "Le document « " + book.title +
-    " » sera bientôt disponible.\n\n" +
-    "Nous allons connecter les vrais fichiers PDF."
+  const documentId = button.dataset.documentId;
+
+  const selectedDocument = documentsList.find(
+    item => item.id === documentId
   );
-}
 
-searchInput.addEventListener("input", displayBooks);
+  if (!selectedDocument) return;
 
+  button.disabled = true;
+  button.textContent = "Ouverture...";
+
+  const { data, error } = await client.storage
+    .from("library-pdfs")
+    .createSignedUrl(selectedDocument.file_path, 60);
+
+  button.disabled = false;
+  button.textContent = "Consulter le PDF";
+
+  if (error) {
+    alert("Impossible d'ouvrir ce PDF : " + error.message);
+    return;
+  }
+
+  window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+});
+
+// 13. RECHERCHE
+searchInput.addEventListener("input", displayDocuments);
+
+// 14. FILTRAGE PAR CATEGORIE
 categoryButtons.forEach(button => {
   button.addEventListener("click", () => {
     selectedCategory = button.dataset.category;
@@ -117,8 +283,27 @@ categoryButtons.forEach(button => {
 
     button.classList.add("active");
 
-    displayBooks();
+    displayDocuments();
   });
 });
 
-displayBooks();
+// 15. SURVEILLER LA SESSION
+client.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    updateInterface(session?.user || null);
+  }, 0);
+});
+
+// 16. VERIFIER LA SESSION AU DEMARRAGE
+async function initializeApp() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    showMessage("Impossible de vérifier la connexion.", true);
+    return;
+  }
+
+  await updateInterface(data.session?.user || null);
+}
+
+initializeApp();
