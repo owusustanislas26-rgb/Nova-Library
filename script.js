@@ -1,9 +1,10 @@
 /* =========================================
    NOVA LIBRARY
-   Connexion Supabase et bibliothèque
+   Authentification et bibliothèque
 ========================================= */
 
 // 1. CONFIGURATION SUPABASE
+
 const SUPABASE_URL = "https://ucsyyonavblmxcomckub.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_5zbSBIio6WgtRLRsJTodEA_jfLiwARw";
@@ -14,6 +15,7 @@ const client = window.supabase.createClient(
 );
 
 // 2. ELEMENTS HTML
+
 const authSection = document.getElementById("authSection");
 const librarySection = document.getElementById("librarySection");
 
@@ -28,6 +30,7 @@ const signupPassword = document.getElementById("signupPassword");
 
 const authMessage = document.getElementById("authMessage");
 const logoutButton = document.getElementById("logoutButton");
+const forgotPasswordButton = document.getElementById("forgotPasswordButton");
 
 const bookList = document.getElementById("bookList");
 const searchInput = document.getElementById("searchInput");
@@ -38,11 +41,13 @@ const categoryButtons = document.querySelectorAll(
 );
 
 // 3. VARIABLES
+
 let currentUser = null;
 let selectedCategory = "Tout";
 let documentsList = [];
 
 // 4. AFFICHER UN MESSAGE
+
 function showMessage(message, isError = false) {
   authMessage.textContent = message;
   authMessage.style.color = isError ? "#c0392b" : "#18794e";
@@ -50,6 +55,7 @@ function showMessage(message, isError = false) {
 }
 
 // 5. SECURISER LE TEXTE HTML
+
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, character => {
     const entities = {
@@ -65,6 +71,7 @@ function escapeHTML(value = "") {
 }
 
 // 6. CREATION DE COMPTE
+
 signupForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -95,6 +102,7 @@ signupForm.addEventListener("submit", async event => {
 });
 
 // 7. CONNEXION
+
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -117,7 +125,48 @@ loginForm.addEventListener("submit", async event => {
   showMessage("Connexion réussie !");
 });
 
-// 8. DECONNEXION
+// 8. MOT DE PASSE OUBLIE
+
+forgotPasswordButton.addEventListener("click", async () => {
+
+  const email = loginEmail.value.trim();
+
+  if (!email) {
+    showMessage(
+      "Veuillez d'abord saisir votre adresse e-mail dans le champ de connexion.",
+      true
+    );
+
+    loginEmail.focus();
+    return;
+  }
+
+  showMessage("Envoi du lien de réinitialisation...");
+
+  const { error } = await client.auth.resetPasswordForEmail(
+    email,
+    {
+      redirectTo:
+        "https://owusustanislas26-rgb.github.io/Nova-Library/reset-password.html"
+    }
+  );
+
+  if (error) {
+    showMessage(
+      "Erreur lors de l'envoi : " + error.message,
+      true
+    );
+
+    return;
+  }
+
+  showMessage(
+    "Un lien de réinitialisation a été envoyé. Consultez votre boîte e-mail."
+  );
+});
+
+// 9. DECONNEXION
+
 logoutButton.addEventListener("click", async () => {
   const { error } = await client.auth.signOut();
 
@@ -126,7 +175,8 @@ logoutButton.addEventListener("click", async () => {
   }
 });
 
-// 9. GERER L'AFFICHAGE SELON LA CONNEXION
+// 10. GERER L'AFFICHAGE SELON LA CONNEXION
+
 async function updateInterface(user) {
   currentUser = user;
 
@@ -145,13 +195,16 @@ async function updateInterface(user) {
   await loadDocuments();
 }
 
-// 10. CHARGER LES DOCUMENTS DE SUPABASE
+// 11. CHARGER LES DOCUMENTS
+
 async function loadDocuments() {
   bookList.innerHTML = "<p>Chargement des documents...</p>";
 
   const { data, error } = await client
     .from("documents")
-    .select("id, title, description, category, file_path, cover_url, created_at")
+    .select(
+      "id, title, description, category, file_path, cover_url, created_at"
+    )
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -167,7 +220,8 @@ async function loadDocuments() {
   displayDocuments();
 }
 
-// 11. AFFICHER LES DOCUMENTS
+// 12. AFFICHER LES DOCUMENTS
+
 function displayDocuments() {
   if (!currentUser) return;
 
@@ -206,7 +260,9 @@ function displayDocuments() {
 
   bookList.innerHTML = filteredDocuments.map(item => {
     const title = escapeHTML(item.title);
-    const description = escapeHTML(item.description || "Document numérique");
+    const description = escapeHTML(
+      item.description || "Document numérique"
+    );
     const category = escapeHTML(item.category || "Autres");
 
     const cover = item.cover_url
@@ -237,7 +293,8 @@ function displayDocuments() {
   }).join("");
 }
 
-// 12. OUVRIR UN PDF AVEC UN LIEN TEMPORAIRE SECURISE
+// 13. OUVRIR UN PDF AVEC UN LIEN TEMPORAIRE
+
 bookList.addEventListener("click", async event => {
   const button = event.target.closest("[data-document-id]");
 
@@ -269,10 +326,12 @@ bookList.addEventListener("click", async event => {
   window.open(data.signedUrl, "_blank", "noopener,noreferrer");
 });
 
-// 13. RECHERCHE
+// 14. RECHERCHE
+
 searchInput.addEventListener("input", displayDocuments);
 
-// 14. FILTRAGE PAR CATEGORIE
+// 15. FILTRAGE PAR CATEGORIE
+
 categoryButtons.forEach(button => {
   button.addEventListener("click", () => {
     selectedCategory = button.dataset.category;
@@ -287,14 +346,16 @@ categoryButtons.forEach(button => {
   });
 });
 
-// 15. SURVEILLER LA SESSION
+// 16. SURVEILLER LA SESSION
+
 client.auth.onAuthStateChange((event, session) => {
   setTimeout(() => {
     updateInterface(session?.user || null);
   }, 0);
 });
 
-// 16. VERIFIER LA SESSION AU DEMARRAGE
+// 17. VERIFIER LA SESSION AU DEMARRAGE
+
 async function initializeApp() {
   const { data, error } = await client.auth.getSession();
 
