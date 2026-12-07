@@ -3,98 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="theme-color" content="#101A2C">
-  <meta name="description" content="Nova Library, votre bibliothèque numérique privée.">
-
+  <meta name="description" content="Nova Library, votre bibliothèque numérique.">
   <title>Nova Library</title>
-
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
-
 </head>
 
 <body>
 
   <header class="header">
     <div class="logo">NOVA LIBRARY</div>
-    <button class="profile" aria-label="Profil">N</button>
+    <button id="logoutButton" class="profile" hidden>Quitter</button>
   </header>
 
   <main>
 
     <section class="welcome">
       <p>BIENVENUE DANS</p>
-
       <h1>Votre espace de lecture.</h1>
-
-      <span>
-        Découvrez, consultez et téléchargez vos livres et documents préférés.
-      </span>
+      <span>Découvrez et consultez vos livres et documents préférés.</span>
     </section>
 
-    <section class="search-section">
-      <input
-        type="search"
-        id="searchInput"
-        placeholder="Rechercher un livre..."
-      >
-    </section>
+    <!-- ESPACE DE CONNEXION -->
+    <section id="authSection">
 
-    <section class="categories-section">
+      <div class="auth-card">
+        <h2>Bienvenue sur Nova Library</h2>
+        <p>Connectez-vous ou créez votre compte pour accéder à la bibliothèque.</p>
 
-      <h2>Explorer les catégories</h2>
+        <div id="authMessage" role="status"></div>
 
-      <div class="categories" id="categories">
+        <form id="loginForm">
+          <h3>Se connecter</h3>
 
-        <button class="active" data-category="Tout">Tout</button>
+          <label for="loginEmail">Adresse e-mail</label>
+          <input type="email" id="loginEmail" required placeholder="Votre e-mail">
 
-        <button data-category="Romans">Romans</button>
+          <label for="loginPassword">Mot de passe</label>
+          <input type="password" id="loginPassword" required placeholder="Votre mot de passe">
 
-        <button data-category="Éducation">Éducation</button>
+          <button type="submit">Se connecter</button>
+        </form>
 
-        <button data-category="Informatique">Informatique</button>
+        <hr>
 
-        <button data-category="Sciences">Sciences</button>
+        <form id="signupForm">
+          <h3>Créer un compte</h3>
 
-        <button data-category="Histoire">Histoire</button>
+          <label for="signupEmail">Adresse e-mail</label>
+          <input type="email" id="signupEmail" required placeholder="Votre e-mail">
 
+          <label for="signupPassword">Mot de passe</label>
+          <input type="password" id="signupPassword" required minlength="8" placeholder="8 caractères minimum">
+
+          <button type="submit">Créer mon compte</button>
+        </form>
       </div>
 
     </section>
 
-    <section class="library-section">
+    <!-- BIBLIOTHEQUE PROTEGEE -->
+    <section id="librarySection" hidden>
 
-      <div class="library-heading">
-        <h2>Bibliothèque</h2>
-        <span id="bookCount">0 document(s)</span>
-      </div>
+      <section class="search-section">
+        <input type="search" id="searchInput" placeholder="Rechercher un livre...">
+      </section>
 
-      <div id="bookList" class="book-list"></div>
+      <section class="categories-section">
+        <h2>Explorer les catégories</h2>
+
+        <div class="categories" id="categories">
+          <button class="active" data-category="Tout">Tout</button>
+          <button data-category="Romans">Romans</button>
+          <button data-category="Éducation">Éducation</button>
+          <button data-category="Informatique">Informatique</button>
+          <button data-category="Sciences">Sciences</button>
+          <button data-category="Histoire">Histoire</button>
+        </div>
+      </section>
+
+      <section class="library-section">
+        <div class="library-heading">
+          <h2>Bibliothèque</h2>
+          <span id="bookCount">0 document(s)</span>
+        </div>
+
+        <div id="bookList" class="book-list"></div>
+      </section>
 
     </section>
 
   </main>
 
   <footer>
-
     <h3>NOVA LIBRARY</h3>
-
     <p>Le savoir à portée de main.</p>
-
     <small>© 2026 Nova Library</small>
-
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => {
-            console.error("Erreur Service Worker :", error);
-          });
+          .catch(error => console.error(error));
       });
     }
   </script>
