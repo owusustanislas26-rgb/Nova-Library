@@ -1,12 +1,11 @@
 /* =========================================
    NOVA LIBRARY
-   Authentification et bibliothèque
+   Bibliothèque et administration
 ========================================= */
 
 // 1. CONFIGURATION SUPABASE
 
 const SUPABASE_URL = "https://ucsyyonavblmxcomckub.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_5zbSBIio6WgtRLRsJTodEA_jfLiwARw";
 
 const client = window.supabase.createClient(
@@ -18,35 +17,51 @@ const client = window.supabase.createClient(
 
 const authSection = document.getElementById("authSection");
 const librarySection = document.getElementById("librarySection");
+const adminSection = document.getElementById("adminSection");
 
 const loginForm = document.getElementById("loginForm");
 const signupForm = document.getElementById("signupForm");
 
 const loginEmail = document.getElementById("loginEmail");
 const loginPassword = document.getElementById("loginPassword");
-
 const signupEmail = document.getElementById("signupEmail");
 const signupPassword = document.getElementById("signupPassword");
 
 const authMessage = document.getElementById("authMessage");
+const adminMessage = document.getElementById("adminMessage");
+
 const logoutButton = document.getElementById("logoutButton");
 const forgotPasswordButton = document.getElementById("forgotPasswordButton");
+const adminToggleButton = document.getElementById("adminToggleButton");
 
-const bookList = document.getElementById("bookList");
 const searchInput = document.getElementById("searchInput");
+const bookList = document.getElementById("bookList");
 const bookCount = document.getElementById("bookCount");
 
-const categoryButtons = document.querySelectorAll(
-  "#categories button"
-);
+const categoryButtons = document.querySelectorAll("#categories button");
+
+const documentForm = document.getElementById("documentForm");
+const documentTitle = document.getElementById("documentTitle");
+const documentDescription = document.getElementById("documentDescription");
+const addedByName = document.getElementById("addedByName");
+const documentCategory = document.getElementById("documentCategory");
+const documentFile = document.getElementById("documentFile");
+const coverFile = document.getElementById("coverFile");
+
+const saveDocumentButton = document.getElementById("saveDocumentButton");
+const cancelEditButton = document.getElementById("cancelEditButton");
+const formTitle = document.getElementById("formTitle");
+const adminDocumentList = document.getElementById("adminDocumentList");
 
 // 3. VARIABLES
 
 let currentUser = null;
+let isAdmin = false;
 let selectedCategory = "Tout";
 let documentsList = [];
+let editingDocumentId = null;
 
-// 4. AFFICHER UN MESSAGE
+// 4. MESSAGES
 
 function showMessage(message, isError = false) {
   authMessage.textContent = message;
@@ -54,7 +69,13 @@ function showMessage(message, isError = false) {
   authMessage.style.margin = "12px 0";
 }
 
-// 5. SECURISER LE TEXTE HTML
+function showAdminMessage(message, isError = false) {
+  adminMessage.textContent = message;
+  adminMessage.style.color = isError ? "#c0392b" : "#18794e";
+  adminMessage.style.margin = "12px 0";
+}
+
+// 5. SECURISER LES TEXTES
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, character => {
@@ -106,14 +127,11 @@ signupForm.addEventListener("submit", async event => {
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
 
-  const email = loginEmail.value.trim();
-  const password = loginPassword.value;
-
   showMessage("Connexion en cours...");
 
   const { error } = await client.auth.signInWithPassword({
-    email,
-    password
+    email: loginEmail.value.trim(),
+    password: loginPassword.value
   });
 
   if (error) {
@@ -128,41 +146,27 @@ loginForm.addEventListener("submit", async event => {
 // 8. MOT DE PASSE OUBLIE
 
 forgotPasswordButton.addEventListener("click", async () => {
-
   const email = loginEmail.value.trim();
 
   if (!email) {
-    showMessage(
-      "Veuillez d'abord saisir votre adresse e-mail dans le champ de connexion.",
-      true
-    );
-
+    showMessage("Saisissez d'abord votre adresse e-mail.", true);
     loginEmail.focus();
     return;
   }
 
   showMessage("Envoi du lien de réinitialisation...");
 
-  const { error } = await client.auth.resetPasswordForEmail(
-    email,
-    {
-      redirectTo:
-        "https://owusustanislas26-rgb.github.io/Nova-Library/reset-password.html"
-    }
-  );
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo:
+      "https://owusustanislas26-rgb.github.io/Nova-Library/reset-password.html"
+  });
 
   if (error) {
-    showMessage(
-      "Erreur lors de l'envoi : " + error.message,
-      true
-    );
-
+    showMessage(error.message, true);
     return;
   }
 
-  showMessage(
-    "Un lien de réinitialisation a été envoyé. Consultez votre boîte e-mail."
-  );
+  showMessage("Consultez votre boîte e-mail pour réinitialiser votre mot de passe.");
 });
 
 // 9. DECONNEXION
@@ -175,7 +179,20 @@ logoutButton.addEventListener("click", async () => {
   }
 });
 
-// 10. GERER L'AFFICHAGE SELON LA CONNEXION
+// 10. VERIFIER LE ROLE ADMINISTRATEUR
+
+async function checkAdminRole() {
+  const { data, error } = await client.rpc("is_library_admin");
+
+  if (error) {
+    console.error("Erreur de vérification administrateur :", error);
+    return false;
+  }
+
+  return data === true;
+}
+
+// 11. AFFICHER LES SECTIONS
 
 async function updateInterface(user) {
   currentUser = user;
@@ -183,19 +200,32 @@ async function updateInterface(user) {
   if (!user) {
     authSection.hidden = false;
     librarySection.hidden = true;
+    adminSection.hidden = true;
     logoutButton.hidden = true;
+    adminToggleButton.hidden = true;
+
     documentsList = [];
+    isAdmin = false;
     return;
   }
 
   authSection.hidden = true;
   librarySection.hidden = false;
+  adminSection.hidden = true;
   logoutButton.hidden = false;
 
+  isAdmin = await checkAdminRole();
+
+  adminToggleButton.hidden = !isAdmin;
+
   await loadDocuments();
+
+  if (isAdmin) {
+    await loadAdminDocuments();
+  }
 }
 
-// 11. CHARGER LES DOCUMENTS
+// 12. CHARGER LES DOCUMENTS
 
 async function loadDocuments() {
   bookList.innerHTML = "<p>Chargement des documents...</p>";
@@ -203,24 +233,21 @@ async function loadDocuments() {
   const { data, error } = await client
     .from("documents")
     .select(
-      "id, title, description, category, file_path, cover_url, created_at"
+      "id, title, description, category, file_path, cover_url, added_by_name, created_at"
     )
     .order("created_at", { ascending: false });
 
   if (error) {
-    bookList.innerHTML =
-      "<p>Impossible de charger les documents. Réessayez plus tard.</p>";
-
-    console.error("Erreur documents :", error);
+    bookList.innerHTML = "<p>Impossible de charger les documents.</p>";
+    console.error(error);
     return;
   }
 
   documentsList = data || [];
-
   displayDocuments();
 }
 
-// 12. AFFICHER LES DOCUMENTS
+// 13. AFFICHER LA BIBLIOTHEQUE
 
 function displayDocuments() {
   if (!currentUser) return;
@@ -244,8 +271,7 @@ function displayDocuments() {
     return matchesSearch && matchesCategory;
   });
 
-  bookCount.textContent =
-    filteredDocuments.length + " document(s)";
+  bookCount.textContent = filteredDocuments.length + " document(s)";
 
   if (filteredDocuments.length === 0) {
     bookList.innerHTML = `
@@ -254,16 +280,14 @@ function displayDocuments() {
         <p>Les nouveaux livres et PDF apparaîtront ici.</p>
       </div>
     `;
-
     return;
   }
 
   bookList.innerHTML = filteredDocuments.map(item => {
     const title = escapeHTML(item.title);
-    const description = escapeHTML(
-      item.description || "Document numérique"
-    );
+    const description = escapeHTML(item.description || "Document numérique");
     const category = escapeHTML(item.category || "Autres");
+    const author = escapeHTML(item.added_by_name || "Non renseigné");
 
     const cover = item.cover_url
       ? `<img src="${escapeHTML(item.cover_url)}" alt="${title}" loading="lazy">`
@@ -271,20 +295,15 @@ function displayDocuments() {
 
     return `
       <article class="book-card">
-        <div class="book-cover">
-          ${cover}
-        </div>
-
+        <div class="book-cover">${cover}</div>
         <div class="book-info">
           <span class="book-category">${category}</span>
           <h3>${title}</h3>
           <p>${description}</p>
-
-          <button
-            class="read-button"
+          <p><small>Ajouté par : ${author}</small></p>
+          <button class="read-button"
             type="button"
-            data-document-id="${escapeHTML(item.id)}"
-          >
+            data-document-id="${escapeHTML(item.id)}">
             Consulter le PDF
           </button>
         </div>
@@ -293,60 +312,447 @@ function displayDocuments() {
   }).join("");
 }
 
-// 13. OUVRIR UN PDF AVEC UN LIEN TEMPORAIRE
+// 14. OUVRIR UN PDF SECURISE
 
 bookList.addEventListener("click", async event => {
   const button = event.target.closest("[data-document-id]");
 
   if (!button || !currentUser) return;
 
-  const documentId = button.dataset.documentId;
-
   const selectedDocument = documentsList.find(
-    item => item.id === documentId
+    item => item.id === button.dataset.documentId
   );
 
   if (!selectedDocument) return;
+
+  const newTab = window.open("about:blank", "_blank");
+
+  if (!newTab) {
+    alert("Autorisez les fenêtres pop-up pour consulter les PDF.");
+    return;
+  }
 
   button.disabled = true;
   button.textContent = "Ouverture...";
 
   const { data, error } = await client.storage
     .from("library-pdfs")
-    .createSignedUrl(selectedDocument.file_path, 60);
+    .createSignedUrl(selectedDocument.file_path, 300);
 
   button.disabled = false;
   button.textContent = "Consulter le PDF";
 
   if (error) {
+    newTab.close();
     alert("Impossible d'ouvrir ce PDF : " + error.message);
     return;
   }
 
-  window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  newTab.location.href = data.signedUrl;
 });
 
-// 14. RECHERCHE
+// 15. RECHERCHE ET CATEGORIES
 
 searchInput.addEventListener("input", displayDocuments);
-
-// 15. FILTRAGE PAR CATEGORIE
 
 categoryButtons.forEach(button => {
   button.addEventListener("click", () => {
     selectedCategory = button.dataset.category;
 
-    categoryButtons.forEach(item => {
-      item.classList.remove("active");
-    });
-
+    categoryButtons.forEach(item => item.classList.remove("active"));
     button.classList.add("active");
 
     displayDocuments();
   });
 });
 
-// 16. SURVEILLER LA SESSION
+// 16. OUVRIR ET FERMER L'ADMINISTRATION
+
+adminToggleButton.addEventListener("click", () => {
+  if (!isAdmin) return;
+
+  const opening = adminSection.hidden;
+
+  adminSection.hidden = !opening;
+  librarySection.hidden = opening;
+
+  if (opening) {
+    loadAdminDocuments();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+// 17. GENERER UN NOM DE FICHIER UNIQUE
+
+function makeFilePath(file) {
+  const extension = file.name.split(".").pop().toLowerCase();
+  return `${crypto.randomUUID()}.${extension}`;
+}
+
+// 18. TELECHARGER UN PDF
+
+async function uploadPDF(file) {
+  if (file.type !== "application/pdf" &&
+      !file.name.toLowerCase().endsWith(".pdf")) {
+    throw new Error("Le fichier doit être un PDF.");
+  }
+
+  if (file.size > 50 * 1024 * 1024) {
+    throw new Error("Le PDF ne doit pas dépasser 50 Mo.");
+  }
+
+  const path = makeFilePath(file);
+
+  const { error } = await client.storage
+    .from("library-pdfs")
+    .upload(path, file, {
+      contentType: "application/pdf",
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  return path;
+}
+
+// 19. TELECHARGER UNE COUVERTURE
+
+async function uploadCover(file) {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("La couverture doit être une image JPG, PNG ou WEBP.");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("La couverture ne doit pas dépasser 5 Mo.");
+  }
+
+  const path = makeFilePath(file);
+
+  const { error } = await client.storage
+    .from("library-covers")
+    .upload(path, file, {
+      contentType: file.type,
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  const { data } = client.storage
+    .from("library-covers")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+// 20. ENREGISTRER UN DOCUMENT
+
+documentForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser || !isAdmin) {
+    showAdminMessage("Accès administrateur refusé.", true);
+    return;
+  }
+
+  const title = documentTitle.value.trim();
+  const description = documentDescription.value.trim();
+  const author = addedByName.value.trim();
+  const category = documentCategory.value;
+
+  const pdf = documentFile.files[0];
+  const cover = coverFile.files[0];
+
+  if (!title || !author) {
+    showAdminMessage("Le titre et le nom de l'ajoutant sont obligatoires.", true);
+    return;
+  }
+
+  if (!editingDocumentId && !pdf) {
+    showAdminMessage("Sélectionnez un fichier PDF.", true);
+    return;
+  }
+
+  saveDocumentButton.disabled = true;
+  saveDocumentButton.textContent = "Enregistrement...";
+  showAdminMessage("Publication en cours...");
+
+  let uploadedPDFPath = null;
+  let uploadedCoverPath = null;
+
+  try {
+    let existingDocument = null;
+
+    if (editingDocumentId) {
+      existingDocument = documentsList.find(
+        item => item.id === editingDocumentId
+      );
+
+      if (!existingDocument) {
+        throw new Error("Document introuvable.");
+      }
+    }
+
+    let filePath = existingDocument?.file_path || null;
+    let coverUrl = existingDocument?.cover_url || null;
+
+    if (pdf) {
+      filePath = await uploadPDF(pdf);
+      uploadedPDFPath = filePath;
+    }
+
+    if (cover) {
+      coverUrl = await uploadCover(cover);
+      const urlParts = coverUrl.split("/library-covers/");
+      uploadedCoverPath = urlParts[urlParts.length - 1];
+    }
+
+    const documentData = {
+      title,
+      description,
+      category,
+      file_path: filePath,
+      cover_url: coverUrl,
+      added_by_name: author
+    };
+
+    let result;
+
+    if (editingDocumentId) {
+      result = await client
+        .from("documents")
+        .update(documentData)
+        .eq("id", editingDocumentId);
+    } else {
+      result = await client
+        .from("documents")
+        .insert({
+          ...documentData,
+          created_by: currentUser.id
+        });
+    }
+
+    if (result.error) throw result.error;
+
+    // Supprimer les anciens fichiers remplacés
+    if (editingDocumentId && existingDocument) {
+      if (pdf && existingDocument.file_path) {
+        await client.storage
+          .from("library-pdfs")
+          .remove([existingDocument.file_path]);
+      }
+
+      if (cover && existingDocument.cover_url) {
+        const oldUrlParts = existingDocument.cover_url.split("/library-covers/");
+        const oldCoverPath = oldUrlParts[oldUrlParts.length - 1];
+
+        if (oldCoverPath) {
+          await client.storage
+            .from("library-covers")
+            .remove([oldCoverPath]);
+        }
+      }
+    }
+
+    showAdminMessage(
+      editingDocumentId
+        ? "Document modifié avec succès !"
+        : "Document publié avec succès !"
+    );
+
+    resetDocumentForm();
+
+    await loadDocuments();
+    await loadAdminDocuments();
+
+  } catch (error) {
+    console.error(error);
+
+    // Nettoyer les nouveaux fichiers en cas d'erreur
+    if (uploadedPDFPath) {
+      await client.storage.from("library-pdfs").remove([uploadedPDFPath]);
+    }
+
+    if (uploadedCoverPath) {
+      await client.storage.from("library-covers").remove([uploadedCoverPath]);
+    }
+
+    showAdminMessage("Erreur : " + error.message, true);
+
+  } finally {
+    saveDocumentButton.disabled = false;
+    saveDocumentButton.textContent = editingDocumentId
+      ? "Enregistrer les modifications"
+      : "Publier le document";
+  }
+});
+
+// 21. REINITIALISER LE FORMULAIRE
+
+function resetDocumentForm() {
+  editingDocumentId = null;
+  documentForm.reset();
+
+  formTitle.textContent = "Ajouter un document";
+  saveDocumentButton.textContent = "Publier le document";
+  cancelEditButton.hidden = true;
+}
+
+// 22. ANNULER UNE MODIFICATION
+
+cancelEditButton.addEventListener("click", () => {
+  resetDocumentForm();
+  showAdminMessage("Modification annulée.");
+});
+
+// 23. CHARGER LES DOCUMENTS DANS L'ADMINISTRATION
+
+async function loadAdminDocuments() {
+  if (!isAdmin) return;
+
+  adminDocumentList.innerHTML = "<p>Chargement des documents...</p>";
+
+  const { data, error } = await client
+    .from("documents")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    adminDocumentList.innerHTML = "<p>Impossible de charger les documents.</p>";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    adminDocumentList.innerHTML = "<p>Aucun document publié pour le moment.</p>";
+    return;
+  }
+
+  adminDocumentList.innerHTML = data.map(item => `
+    <article class="book-card admin-document">
+      <div class="book-info">
+        <span class="book-category">${escapeHTML(item.category || "Autres")}</span>
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.description || "")}</p>
+        <p><small>Ajouté par : ${escapeHTML(item.added_by_name || "Non renseigné")}</small></p>
+
+        <button type="button" data-edit-id="${escapeHTML(item.id)}">
+          Modifier
+        </button>
+
+        <button type="button" data-delete-id="${escapeHTML(item.id)}">
+          Supprimer
+        </button>
+      </div>
+    </article>
+  `).join("");
+}
+
+// 24. MODIFIER UN DOCUMENT
+
+adminDocumentList.addEventListener("click", event => {
+  const editButton = event.target.closest("[data-edit-id]");
+
+  if (!editButton || !isAdmin) return;
+
+  const item = documentsList.find(
+    document => document.id === editButton.dataset.editId
+  );
+
+  if (!item) {
+    showAdminMessage("Document introuvable. Rechargez la liste.", true);
+    return;
+  }
+
+  editingDocumentId = item.id;
+
+  documentTitle.value = item.title || "";
+  documentDescription.value = item.description || "";
+  addedByName.value = item.added_by_name || "";
+  documentCategory.value = item.category || "Autres";
+
+  documentFile.value = "";
+  coverFile.value = "";
+
+  formTitle.textContent = "Modifier le document";
+  saveDocumentButton.textContent = "Enregistrer les modifications";
+  cancelEditButton.hidden = false;
+
+  adminSection.scrollIntoView({ behavior: "smooth" });
+});
+
+// 25. SUPPRIMER UN DOCUMENT
+
+adminDocumentList.addEventListener("click", async event => {
+  const deleteButton = event.target.closest("[data-delete-id]");
+
+  if (!deleteButton || !isAdmin || !currentUser) return;
+
+  const id = deleteButton.dataset.deleteId;
+
+  const item = documentsList.find(document => document.id === id);
+
+  if (!item) {
+    showAdminMessage("Document introuvable. Rechargez la liste.", true);
+    return;
+  }
+
+  const confirmation = confirm(
+    `Voulez-vous vraiment supprimer "${item.title}" ? Cette action est définitive.`
+  );
+
+  if (!confirmation) return;
+
+  deleteButton.disabled = true;
+  deleteButton.textContent = "Suppression...";
+
+  try {
+    const { error } = await client
+      .from("documents")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    if (item.file_path) {
+      const { error: fileError } = await client.storage
+        .from("library-pdfs")
+        .remove([item.file_path]);
+
+      if (fileError) {
+        console.error("Erreur suppression PDF :", fileError);
+      }
+    }
+
+    if (item.cover_url) {
+      const parts = item.cover_url.split("/library-covers/");
+      const coverPath = parts[parts.length - 1];
+
+      if (coverPath) {
+        const { error: coverError } = await client.storage
+          .from("library-covers")
+          .remove([coverPath]);
+
+        if (coverError) {
+          console.error("Erreur suppression couverture :", coverError);
+        }
+      }
+    }
+
+    showAdminMessage("Document supprimé avec succès !");
+
+    await loadDocuments();
+    await loadAdminDocuments();
+
+  } catch (error) {
+    showAdminMessage("Erreur : " + error.message, true);
+    deleteButton.disabled = false;
+    deleteButton.textContent = "Supprimer";
+  }
+});
+
+// 26. SURVEILLER LA SESSION
 
 client.auth.onAuthStateChange((event, session) => {
   setTimeout(() => {
@@ -354,7 +760,7 @@ client.auth.onAuthStateChange((event, session) => {
   }, 0);
 });
 
-// 17. VERIFIER LA SESSION AU DEMARRAGE
+// 27. INITIALISER L'APPLICATION
 
 async function initializeApp() {
   const { data, error } = await client.auth.getSession();
