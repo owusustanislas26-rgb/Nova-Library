@@ -13,7 +13,9 @@
 
   <header class="header">
     <div class="logo">NOVA LIBRARY</div>
+
     <div>
+      <button id="profileToggleButton" hidden>Mon profil</button>
       <button id="favoritesToggleButton" hidden>Mes favoris</button>
       <button id="adminToggleButton" hidden>Administration</button>
       <button id="logoutButton" class="profile" hidden>Quitter</button>
@@ -108,11 +110,99 @@
           <span id="favoriteCount">0 favori(s)</span>
         </div>
 
-        <p>Retrouve ici tous les documents que tu as enregistrés.</p>
+        <p>Retrouvez ici tous les documents que vous avez enregistrés.</p>
 
         <div id="favoritesList" class="book-list"></div>
       </section>
 
+    </section>
+
+    <!-- MON PROFIL -->
+    <section id="profileSection" hidden>
+      <div class="auth-card">
+
+        <h2>Mon profil</h2>
+        <p>Gérez vos informations personnelles et consultez votre activité.</p>
+
+        <div id="profileMessage" role="status"></div>
+
+        <div class="profile-avatar-area">
+          <img
+            id="profileAvatar"
+            src=""
+            alt="Photo de profil"
+            hidden
+            style="width:120px;height:120px;object-fit:cover;border-radius:50%;"
+          >
+
+          <div id="profileAvatarPlaceholder"
+            style="width:120px;height:120px;border-radius:50%;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:40px;">
+            👤
+          </div>
+        </div>
+
+        <form id="profileForm">
+
+          <label for="profileFirstName">Prénom</label>
+          <input
+            type="text"
+            id="profileFirstName"
+            maxlength="80"
+            placeholder="Votre prénom"
+          >
+
+          <label for="profileLastName">Nom</label>
+          <input
+            type="text"
+            id="profileLastName"
+            maxlength="80"
+            placeholder="Votre nom"
+          >
+
+          <label for="profileEmail">Adresse e-mail</label>
+          <input
+            type="email"
+            id="profileEmail"
+            readonly
+          >
+
+          <label for="profileAvatarFile">Photo de profil</label>
+          <input
+            type="file"
+            id="profileAvatarFile"
+            accept="image/jpeg,image/png,image/webp"
+          >
+
+          <button type="submit" id="saveProfileButton">
+            Enregistrer mon profil
+          </button>
+
+        </form>
+
+        <hr>
+
+        <h3>Mes statistiques</h3>
+
+        <div class="profile-stats">
+          <div class="stat-card">
+            <h2 id="profileViewsCount">0</h2>
+            <p>Consultations</p>
+          </div>
+
+          <div class="stat-card">
+            <h2 id="profileFavoritesCount">0</h2>
+            <p>Favoris</p>
+          </div>
+        </div>
+
+        <hr>
+
+        <h3>Mes dernières lectures</h3>
+        <div id="profileHistoryList">
+          <p>Votre historique apparaîtra ici.</p>
+        </div>
+
+      </div>
     </section>
 
     <!-- ADMINISTRATION -->
